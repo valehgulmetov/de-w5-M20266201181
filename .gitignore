@@ -1,0 +1,13 @@
+# Data faylları yüklənmir
+data/
+*.parquet
+zones_*.csv
+spark-warehouse/
+metastore_db/
+derby.log
+
+.venv/
+__pycache__/
+*.pyc
+*.docx
+.shots/
