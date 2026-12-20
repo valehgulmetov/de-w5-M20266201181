@@ -1,0 +1,115 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+[Stage 0:>                                                          (0 + 1) / 1]                                                                                [Stage 1:==============>                                            (1 + 3) / 4][Stage 1:=============================>                             (2 + 2) / 4][Stage 1:============================================>              (3 + 1) / 4]                                                                                [Stage 19:====================================================>   (15 + 1) / 16]                                                                                [Stage 23:==============>                                           (1 + 3) / 4]                                                                                [Stage 32:===========================================>              (3 + 1) / 4][Stage 34:============================>                            (8 + 4) / 16][Stage 34:====================================================>   (15 + 1) / 16]                                                                                [Stage 41:==============>                                           (1 + 3) / 4][Stage 41:=============================>                            (2 + 2) / 4][Stage 43:========================>                                (7 + 4) / 16][Stage 43:==========================================>             (12 + 4) / 16]                                                                                [Stage 47:==============>                                           (1 + 3) / 4]                                                                                [Stage 53:==============>                                           (1 + 3) / 4]                                                                                == Addım 4 — skew ==
+app=w5_M20266201181  master=local[*]  spark=4.3.0  defaultParallelism=4  cpu=4  python=3.12.16
++-----------+-------+-----+
+|pickup_zone|  count|  pct|
++-----------+-------+-----+
+|         70|2298197|46.29|
+|          5|  15229| 0.31|
+|         72|  15194| 0.31|
+|        138|  15150| 0.31|
+|         87|  15079|  0.3|
++-----------+-------+-----+
+only showing top 5 rows
+Skew zonası: 70 — 2,298,197 / 4,964,286 = 46.29%; qalan zonaların ortası 14812, maksimumu 15229 (isti zona 155 dəfə böyük)
+repartition(16, 'pickup_zone') sonrası sətirlər partition üzrə:
++---------+-------+-----+
+|partition|  count|  pct|
++---------+-------+-----+
+|        7|2505347|50.47|
+|       11| 237398| 4.78|
+|        1| 222284| 4.48|
+|       14| 221998| 4.47|
+|        9| 192682| 3.88|
+|       12| 178515|  3.6|
+|        8| 177076| 3.57|
+|        6| 163735|  3.3|
+|       15| 163597|  3.3|
+|        3| 147916| 2.98|
+|       10| 147213| 2.97|
+|        4| 133060| 2.68|
+|        2| 133032| 2.68|
+|        5| 132925| 2.68|
+|        0| 103948| 2.09|
+|       13| 103560| 2.09|
++---------+-------+-----+
+
+--- Skew-lu plan (repartition + groupBy) ---
+== Physical Plan ==
+AdaptiveSparkPlan (9)
++- HashAggregate (8)
+   +- Exchange (7)
+      +- InMemoryTableScan (1) (columnarIn=false, columnarOut=true)
+            +- InMemoryRelation (2)
+                  +- * Project (6)
+                     +- * Filter (5)
+                        +- * ColumnarToRow (4)
+                           +- Scan parquet  (3)
+
+
+(1) InMemoryTableScan
+Output [3]: [pickup_zone#2L, fare#4, distance_km#3]
+Arguments: [pickup_zone#2L, fare#4, distance_km#3]
+
+(2) InMemoryRelation
+Arguments: [pickup_zone#2L, fare#4, distance_km#3], StorageLevel(disk, memory, deserialized, 1 replicas)
+
+(3) Scan parquet 
+Output [3]: [pickup_zone#2L, distance_km#3, fare#4]
+Batched: true
+Location: InMemoryFileIndex [file:/root/w5data/trips_20266201181]
+PushedFilters: [IsNotNull(fare), IsNotNull(distance_km), GreaterThan(fare,0.0), GreaterThan(distance_km,0.0)]
+ReadSchema: struct<pickup_zone:bigint,distance_km:double,fare:double>
+
+(4) ColumnarToRow [codegen id : 1]
+Input [3]: [pickup_zone#2L, distance_km#3, fare#4]
+
+(5) Filter [codegen id : 1]
+Input [3]: [pickup_zone#2L, distance_km#3, fare#4]
+Condition : (((isnotnull(fare#4) AND isnotnull(distance_km#3)) AND (fare#4 > 0.0)) AND (distance_km#3 > 0.0))
+
+(6) Project [codegen id : 1]
+Output [3]: [pickup_zone#2L, fare#4, distance_km#3]
+Input [3]: [pickup_zone#2L, distance_km#3, fare#4]
+
+(7) Exchange
+Input [3]: [pickup_zone#2L, fare#4, distance_km#3]
+Arguments: hashpartitioning(pickup_zone#2L, 16), REPARTITION_BY_NUM, [plan_id=532]
+
+(8) HashAggregate
+Input [3]: [pickup_zone#2L, fare#4, distance_km#3]
+Keys [1]: [pickup_zone#2L]
+Functions [3]: [count(1), sum(fare#4), avg(distance_km#3)]
+Aggregate Attributes [3]: [count(1)#475L, sum(fare#4)#476, avg(distance_km#3)#477]
+Results [4]: [pickup_zone#2L, count(1)#475L AS trips#469L, sum(fare#4)#476 AS revenue#470, avg(distance_km#3)#477 AS avg_dist#471]
+
+(9) AdaptiveSparkPlan
+Output [4]: [pickup_zone#2L, trips#469L, revenue#470, avg_dist#471]
+Arguments: isFinalPlan=false
+
+
+--- Salting planı ---
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[pickup_zone#2L], functions=[sum(n#547L), sum(s_fare#548), sum(s_dist#549)])
+   +- Exchange hashpartitioning(pickup_zone#2L, 200), ENSURE_REQUIREMENTS, [plan_id=566]
+      +- HashAggregate(keys=[pickup_zone#2L], functions=[partial_sum(n#547L), partial_sum(s_fare#548), partial_sum(s_dist#549)])
+         +- HashAggregate(keys=[pickup_zone#2L, salt#546], functions=[count(1), sum(fare#4), sum(distance_km#3)])
+            +- Exchange hashpartitioning(pickup_zone#2L, salt#546, 16), REPARTITION_BY_NUM, [plan_id=556]
+               +- Project [pickup_zone#2L, fare#4, distance_km#3, cast((rand(42) * 16.0) as int) AS salt#546]
+                  +- InMemoryTableScan [distance_km#3, fare#4, pickup_zone#2L]
+                        +- InMemoryRelation [pickup_zone#2L, fare#4, distance_km#3], StorageLevel(disk, memory, deserialized, 1 replicas)
+                              +- *(1) Project [pickup_zone#2L, fare#4, distance_km#3]
+                                 +- *(1) Filter (((isnotnull(fare#4) AND isnotnull(distance_km#3)) AND (fare#4 > 0.0)) AND (distance_km#3 > 0.0))
+                                    +- *(1) ColumnarToRow
+                                       +- FileScan parquet [pickup_zone#2L,distance_km#3,fare#4] Batched: true, DataFilters: [isnotnull(fare#4), isnotnull(distance_km#3), (fare#4 > 0.0), (distance_km#3 > 0.0)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/root/w5data/trips_20266201181], PartitionFilters: [], PushedFilters: [IsNotNull(fare), IsNotNull(distance_km), GreaterThan(fare,0.0), GreaterThan(distance_km,0.0)], ReadSchema: struct<pickup_zone:bigint,distance_km:double,fare:double>
+
+
+plain groupBy     : median 0.38 s  [0.85, 0.35, 0.38]
+skew (salt-sız)   : median 1.27 s  [1.69, 1.27, 1.27]
+salting K=16      : median 1.75 s  [2.64, 1.6, 1.75]
+Nəticələr eyni (trips, revenue 2 rəqəm, avg 6 rəqəm): plain=skew True, skew=salting True
+Zona 70: (2298197, 14940169.36, 5.001701)
+Spark UI açıqdır: http://172.31.245.217:4040 (240 s)
