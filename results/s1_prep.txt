@@ -1,0 +1,39 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+[Stage 0:>                                                          (0 + 1) / 1]                                                                                == Addım 1 — hazırlıq ==
+app=w5_M20266201181  master=local[*]  spark=4.3.0  defaultParallelism=4  cpu=4  python=3.12.16
+SparkSession yaranma müddəti: 11.7 s, Spark UI: http://172.31.245.217:4040
+Fayllar: ['month=01.parquet', 'month=02.parquet', 'month=03.parquet']
+trips: 4,974,062 sətir, rdd.getNumPartitions() = 4
+zones: 181 sətir, rdd.getNumPartitions() = 1
+spark.sql.files.maxPartitionBytes = 134217728b
+root
+ |-- trip_id: long (nullable = true)
+ |-- pickup_ts: timestamp_ntz (nullable = true)
+ |-- pickup_zone: long (nullable = true)
+ |-- distance_km: double (nullable = true)
+ |-- fare: double (nullable = true)
+ |-- payment: string (nullable = true)
+
+root
+ |-- zone_id: integer (nullable = true)
+ |-- district: string (nullable = true)
+
+Sətirlər partition üzrə (F.spark_partition_id()):
++---------+-------+
+|partition|count  |
++---------+-------+
+|0        |1737903|
+|1        |1671227|
+|2        |1564932|
++---------+-------+
+
++--------+-------------------+-----------+-----------+-----+-------+
+|trip_id |pickup_ts          |pickup_zone|distance_km|fare |payment|
++--------+-------------------+-----------+-----------+-----+-------+
+|10000000|2026-01-20 00:06:36|21         |13.35      |15.56|app    |
+|10000001|2026-01-04 07:30:08|70         |2.61       |4.92 |card   |
+|10000002|2026-01-05 02:03:21|46         |0.95       |2.77 |cash   |
++--------+-------------------+-----------+-----------+-----+-------+
+only showing top 3 rows

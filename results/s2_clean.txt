@@ -1,0 +1,40 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+[Stage 0:>                                                          (0 + 1) / 1]                                                                                [Stage 1:==============>                                            (1 + 3) / 4][Stage 3:>                                                          (0 + 4) / 4][Stage 3:============================================>              (3 + 1) / 4]                                                                                [Stage 7:==============>                                            (1 + 3) / 4][Stage 7:=============================>                             (2 + 2) / 4][Stage 7:============================================>              (3 + 1) / 4][Stage 9:>                                                          (0 + 1) / 1]                                                                                [Stage 16:==============>                                           (1 + 3) / 4]                                                                                == Addım 2 — təmizləmə ==
+app=w5_M20266201181  master=local[*]  spark=4.3.0  defaultParallelism=4  cpu=4  python=3.12.16
+-RECORD 0----------------------------
+ rows          | 4974062             
+ fare_negative | 9763                
+ fare_zero     | 0                   
+ distance_le_0 | 13                  
+ both          | 0                   
+ nulls         | 0                   
+ dup_trip_id   | 0                   
+ min_ts        | 2026-01-01 00:00:00 
+ max_ts        | 2026-03-28 23:59:59 
+ min_zone      | 1                   
+ max_zone      | 181                 
+ max_dist      | 45.19               
+ max_fare      | 46.94               
+
+Ödəniş üsulunun yazılışları (dırnaq içində, uzunluqla):
++-----------+---+-------+
+|payment_raw|len|count  |
++-----------+---+-------+
+|'CARD '    |5  |1243268|
+|'app'      |3  |1241383|
+|'card'     |4  |1245598|
+|'cash'     |4  |1243813|
++-----------+---+-------+
+
+Qayda: fare > 0 və distance_km > 0; payment = lower(trim(payment))
+Xam: 4,974,062  təmiz: 4,964,286  atılan: 9,776 (0.197%)
++-------+-------+
+|payment|  count|
++-------+-------+
+|    app|1238883|
+|   card|2484008|
+|   cash|1241395|
++-------+-------+
+
