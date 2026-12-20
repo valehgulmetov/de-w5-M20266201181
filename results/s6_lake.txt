@@ -1,0 +1,55 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+== Addım 6 — data lake ==
+app=w5_M20266201181  master=local[*]  spark=4.3.0  defaultParallelism=4  cpu=4  python=3.12.16
+a) partitionBy birbaşa:       84 qovluq, 84 fayl, 73.4 MiB, yazma 13.4 s (input partition sayı 4)
+b) repartition + partitionBy: 84 qovluq, 84 fayl, 73.4 MiB, yazma 92.6 s
+Nümunə: ['._SUCCESS.crc', '_SUCCESS', 'pickup_date=2026-01-01'] ...
+--- Bir gün (2026-02-14) filtri: explain('formatted') ---
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [district#21, fare#23, pickup_date#25]
+Batched: true
+Location: InMemoryFileIndex [file:/root/w5data/lake/trips_by_day]
+PartitionFilters: [isnotnull(pickup_date#25), (pickup_date#25 = 2026-02-14)]
+ReadSchema: struct<district:string,fare:double>
+
+(2) Project
+Output [2]: [district#21, fare#23]
+Input [3]: [district#21, fare#23, pickup_date#25]
+
+(3) HashAggregate
+Input [2]: [district#21, fare#23]
+Keys [1]: [district#21]
+Functions [2]: [partial_count(1), partial_sum(fare#23)]
+Aggregate Attributes [2]: [count#39L, sum#40]
+Results [3]: [district#21, count#41L, sum#42]
+
+(4) Exchange
+Input [3]: [district#21, count#41L, sum#42]
+Arguments: hashpartitioning(district#21, 200), ENSURE_REQUIREMENTS, [plan_id=363]
+
+(5) HashAggregate
+Input [3]: [district#21, count#41L, sum#42]
+Keys [1]: [district#21]
+Functions [2]: [count(1), sum(fare#23)]
+Aggregate Attributes [2]: [count(1)#37L, sum(fare#23)#38]
+Results [3]: [district#21, count(1)#37L AS trips#27L, round(sum(fare#23)#38, 2) AS revenue#28]
+
+(6) AdaptiveSparkPlan
+Output [3]: [district#21, trips#27L, revenue#28]
+Arguments: isFinalPlan=false
+
+
+Bir gün: lake (pruning) median 1.10 s [1.87, 1.1, 1.03]; xam fayllar median 0.90 s [1.6, 0.9, 0.72]; 55,672 gediş
+Rayon × gün: Spark median 1.05 s [1.47, 1.05, 0.87]; DuckDB median 0.19 s [0.2, 0.19, 0.14]; nəticələr eyni: True (1008 sətir)
+Bir gün, lake: DuckDB median 0.009 s [0.015, 0.009, 0.009]
